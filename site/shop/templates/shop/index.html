@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>book catalog</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; padding: 30px; color: #333; }
+        h1 { text-align: center; color: #2c3e50; }
+        
+        /* Стили для поиска */
+        .search-container { text-align: center; margin-bottom: 30px; }
+        .search-input { padding: 12px; width: 400px; border: 1px solid #ddd; border-radius: 25px; outline: none; transition: 0.3s; }
+        .search-input:focus { border-color: #3498db; box-shadow: 0 0 8px rgba(52,152,219,0.2); }
+        .search-button { padding: 12px 25px; background: #3498db; color: white; border: none; border-radius: 25px; cursor: pointer; margin-left: 10px; }
+        .search-button:hover { background: #2980b9; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; }
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: transform 0.2s; }
+        .card:hover { transform: translateY(-5px); }
+        
+        h3 { font-size: 1.1em; line-height: 1.4; height: 3em; overflow: hidden; margin-bottom: 10px; color: #2c3e50; }
+        .price { color: #27ae60; font-weight: bold; font-size: 1.3em; margin: 10px 0; }
+        .date { color: #95a5a6; font-size: 0.85em; display: block; margin-top: 15px; border-top: 1px solid #eee; padding-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1> My book catalog</h1>
+
+    <div class="search-container">
+        <form method="GET" action="">
+            <input type="text" name="q" class="search-input" placeholder="Введите название книги..." value="{{ request.GET.q }}">
+            <button type="submit" class="search-button">Find</button>
+            {% if request.GET.q %}
+                <a href="/" style="margin-left: 10px; color: #e74c3c; text-decoration: none;">Reset</a>
+            {% endif %}
+        </form>
+    </div>
+<div class="categories" style="margin-bottom: 30px; text-align: center;">
+    <a href="/" style="padding: 10px 20px; text-decoration: none; color: #333; border: 1px solid #ddd; border-radius: 20px; background: white;">Все</a>
+    {% for cat in categories %}
+        {% if cat %}
+        <a href="?category={{ cat }}" style="padding: 10px 20px; text-decoration: none; color: white; background: #3498db; margin: 5px; border-radius: 20px; display: inline-block;">
+            {{ cat }}
+        </a>
+        {% endif %}
+    {% endfor %}
+</div>
+    <div class="grid">
+        {% for p in products %}
+            <div class="card">
+                <h3>{{ p.title }}</h3>
+                <p class="price">
+                    {% if "Â" in p.price %}
+                        {{ p.price|slice:"1:" }}
+                    {% else %}
+                        {{ p.price }}
+                    {% endif %}
+                </p>
+                <span class="date"> Добавлено: {{ p.date }}</span>
+            </div>
+        {% empty %}
+            <div style="grid-column: 1/-1; text-align: center; padding: 50px;">
+                <p style="font-size: 1.2em; color: #7f8c8d;">We didn't find anything for your query.🔍</p>
+            </div>
+        {% endfor %}
+    </div>
+   <hr>
+<div style="max-width: 600px; margin: 50px auto; background: white; padding: 20px; border-radius: 10px;">
+    <h3>📝 Didn't find the right book? Leave a request!</h3>
+    {% if success %}
+        <p style="color: green;">✅ Your application has been accepted!</p>
+    {% else %}
+    <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="order_submit" value="1">
+        <input type="text" name="name" placeholder="Your name" style="width: 100%; margin-bottom: 10px; padding: 8px;" required><br>
+        <input type="email" name="email" placeholder="Your Email" style="width: 100%; margin-bottom: 10px; padding: 8px;" required><br>
+        <input type="text" name="genre" placeholder="What genre should we add?" style="width: 100%; margin-bottom: 10px; padding: 8px;" required><br>
+        <textarea name="message" placeholder="Message" style="width: 100%; margin-bottom: 10px; padding: 8px;"></textarea><br>
+        <button type="submit" style="background: #3498db; color: white; border: none; padding: 10px 20px; cursor: pointer;">Send a request</button>
+    </form>
+    {% endif %}
+</div>
+</body>
+</html>
